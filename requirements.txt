@@ -1,0 +1,5 @@
+Pillow
+
+# Optional AI background engine for later packaging:
+# rembg
+# onnxruntime
