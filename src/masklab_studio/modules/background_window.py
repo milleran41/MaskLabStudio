@@ -383,9 +383,6 @@ class BackgroundWorkspace(tk.Toplevel):
         toolbar = ttk.Frame(root)
         toolbar.pack(fill=tk.X, pady=(0, 8))
         ttk.Button(toolbar, text=self.t("load_image"), command=self.load_image).pack(side=tk.LEFT)
-        ttk.Button(toolbar, text=self.t("clear_workspace"), command=self.clear_workspace).pack(
-            side=tk.LEFT, padx=(6, 0)
-        )
         self.remove_button = ttk.Button(
             toolbar, text=self.t("remove_background"), command=self.start_remove
         )
@@ -393,17 +390,6 @@ class BackgroundWorkspace(tk.Toplevel):
         ttk.Button(toolbar, text=self.t("save_png"), command=self.save_png).pack(
             side=tk.LEFT, padx=(6, 0)
         )
-        ttk.Button(toolbar, text=self.t("export_sizes"), command=self.open_size_export).pack(
-            side=tk.LEFT, padx=(6, 0)
-        )
-        ttk.Button(toolbar, text=self.t("send_to_masks"), command=lambda: self.send_to_module("masks")).pack(
-            side=tk.LEFT, padx=(6, 0)
-        )
-        ttk.Button(
-            toolbar,
-            text=self.t("send_to_mockups"),
-            command=lambda: self.send_to_module("mockups"),
-        ).pack(side=tk.LEFT, padx=(6, 0))
         self.undo_button = ttk.Button(
             toolbar, text=self.t("undo"), command=self.undo_last, state=tk.DISABLED
         )
@@ -421,7 +407,6 @@ class BackgroundWorkspace(tk.Toplevel):
         self.window_size_button = ttk.Button(
             toolbar, text=self.t("normal_window"), command=self.toggle_window_size
         )
-        self.window_size_button.pack(side=tk.LEFT, padx=(6, 0))
         self.after(220, self.update_window_size_button)
         ttk.Checkbutton(
             toolbar,
@@ -429,6 +414,7 @@ class BackgroundWorkspace(tk.Toplevel):
             variable=self.show_result,
             command=self.render_preview,
         ).pack(side=tk.LEFT, padx=(12, 0))
+        self.create_toolbar_menu(toolbar).pack(side=tk.RIGHT, padx=(8, 0))
 
         body = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
         body.pack(fill=tk.BOTH, expand=True)
@@ -565,6 +551,40 @@ class BackgroundWorkspace(tk.Toplevel):
         ttk.Label(root, textvariable=self.status, foreground="#56616d").pack(anchor=tk.W, pady=(8, 0))
         if initial_image_path is not None:
             self.after(120, lambda: self.load_image_path(initial_image_path))
+
+    def create_toolbar_menu(self, parent: ttk.Frame) -> ttk.Menubutton:
+        button = ttk.Menubutton(parent, text=self.t("menu_button"))
+        menu = tk.Menu(button, tearoff=False)
+
+        file_menu = tk.Menu(menu, tearoff=False)
+        file_menu.add_command(label=self.t("load_image"), command=self.load_image)
+        file_menu.add_command(label=self.t("clear_workspace"), command=self.clear_workspace)
+
+        export_menu = tk.Menu(menu, tearoff=False)
+        export_menu.add_command(label=self.t("save_png"), command=self.save_png)
+        export_menu.add_command(label=self.t("export_sizes"), command=self.open_size_export)
+
+        send_menu = tk.Menu(menu, tearoff=False)
+        send_menu.add_command(
+            label=self.t("send_to_masks"),
+            command=lambda: self.send_to_module("masks"),
+        )
+        send_menu.add_command(
+            label=self.t("send_to_mockups"),
+            command=lambda: self.send_to_module("mockups"),
+        )
+
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="100%", command=self.zoom_actual)
+        view_menu.add_command(label=self.t("fit_view"), command=self.zoom_fit)
+        view_menu.add_command(label=self.t("normal_window"), command=self.toggle_window_size)
+
+        menu.add_cascade(label=self.t("menu_file"), menu=file_menu)
+        menu.add_cascade(label=self.t("menu_export"), menu=export_menu)
+        menu.add_cascade(label=self.t("menu_send_to"), menu=send_menu)
+        menu.add_cascade(label=self.t("menu_view"), menu=view_menu)
+        button.configure(menu=menu)
+        return button
 
     def _add_scale(self, parent: ttk.Frame, key: str, variable: tk.IntVar, start: int, end: int) -> None:
         row = ttk.Frame(parent)
